@@ -1,3 +1,4 @@
+import 'package:fastswipe/core/notifications/alert_sound.dart';
 import 'package:fastswipe/features/basket_admin/cubit/basket_admin_cubit.dart';
 import 'package:fastswipe/features/basket_admin/cubit/basket_admin_state.dart';
 import 'package:fastswipe/features/basket_admin/data/basket_admin_api.dart';
@@ -72,6 +73,7 @@ class _AdminRoot extends StatelessWidget {
       listenWhen: (a, b) => b.newOrderAlertSeq != a.newOrderAlertSeq && b.screen == AdminScreen.app,
       listener: (context, state) {
         final n = state.newOrderAlertCount;
+        AlertSound.playNewOrder();
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(

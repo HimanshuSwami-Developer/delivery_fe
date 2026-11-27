@@ -36,6 +36,7 @@ dependencies:
   web: ^1.1.1
   in_app_update: ^5.0.0
   package_info_plus: ^9.0.1
+  audioplayers: ^6.8.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -52,6 +53,7 @@ flutter:
   assets:
     - assets/splash_screen_bg.png
     - assets/scanner.jpeg
+    - assets/sounds/new_order.wav
   # assets:
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
