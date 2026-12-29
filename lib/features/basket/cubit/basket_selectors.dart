@@ -259,12 +259,12 @@ BasketTotals cartTotals(BasketState state) {
 }
 
 List<BasketProduct> visibleListProducts(BasketState state) {
+  // An empty `subcategory` means the category has none, so show all of it. A
+  // selected subcategory with no products stays empty rather than showing
+  // unrelated items from the rest of the category.
   var out = productsOf(state)
-      .where((p) => p.cat == state.category && p.sub == state.subcategory)
+      .where((p) => p.cat == state.category && (state.subcategory.isEmpty || p.sub == state.subcategory))
       .toList();
-  if (out.isEmpty) {
-    out = productsOf(state).where((p) => p.cat == state.category).toList();
-  }
   switch (state.band) {
     case PriceBand.low:
       out = out.where((p) => p.price < 50).toList();

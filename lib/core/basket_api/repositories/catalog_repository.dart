@@ -139,6 +139,9 @@ class CatalogRepository {
     }
   }
 
+  /// Every matching product, following the backend's pagination to the last
+  /// page. The customer app filters by category/subcategory client-side, so
+  /// stopping early silently empties whole subcategories.
   Future<List<ApiProduct>> fetchProducts({
     String? category,
     String? subcategory,
@@ -147,15 +150,29 @@ class CatalogRepository {
     String? ordering,
   }) async {
     try {
-      final response = await _client.dio.get('/products/', queryParameters: {
-        'category': ?category,
-        'subcategory': ?subcategory,
-        'band': ?band,
-        if (search != null && search.isNotEmpty) 'search': search,
-        'ordering': ?ordering,
-        'page_size': 100,
-      });
-      return extractResults(response.data).map((e) => ApiProduct.fromJson(e as Map<String, dynamic>)).toList();
+      // Keyed by id so a product that shifts between pages mid-load isn't
+      // listed twice.
+      final byId = <int, ApiProduct>{};
+      var page = 1;
+      while (true) {
+        final response = await _client.dio.get('/products/', queryParameters: {
+          'category': ?category,
+          'subcategory': ?subcategory,
+          'band': ?band,
+          if (search != null && search.isNotEmpty) 'search': search,
+          'ordering': ?ordering,
+          'page': page,
+          // The backend's `DefaultPagination.max_page_size`.
+          'page_size': 200,
+        });
+        final result = extractPaged(response.data, ApiProduct.fromJson);
+        for (final product in result.items) {
+          byId.putIfAbsent(product.id, () => product);
+        }
+        if (!result.hasNext) break;
+        page++;
+      }
+      return byId.values.toList();
     } catch (e) {
       throw ApiException.from(e);
     }

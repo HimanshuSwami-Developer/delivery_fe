@@ -107,7 +107,14 @@ class CategoryListView extends StatelessWidget {
                       ),
                     ),
                     Expanded(
-                      child: view == CatalogView.grid
+                      child: items.isEmpty
+                          ? Center(
+                              child: Text(
+                                'No products',
+                                style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: BasketColors.ink),
+                              ),
+                            )
+                          : view == CatalogView.grid
                           // Not a `GridView` with a fixed `childAspectRatio` (that clipped long
                           // names or left dead space under short ones): each pair of cards is
                           // as tall as its taller card, prices pinned to the bottom — see
