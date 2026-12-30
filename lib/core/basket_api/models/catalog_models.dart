@@ -10,6 +10,7 @@ class ApiCategory {
     required this.order,
     required this.subs,
     required this.productCount,
+    this.subImages = const {},
   });
 
   final int id;
@@ -18,6 +19,9 @@ class ApiCategory {
   final String imageUrl;
   final int order;
   final List<String> subs;
+
+  /// Subcategory name -> photo URL, for the ones that have a photo.
+  final Map<String, String> subImages;
   final int productCount;
 
   factory ApiCategory.fromJson(Map<String, dynamic> json) => ApiCategory(
@@ -27,6 +31,9 @@ class ApiCategory {
         imageUrl: json['image_url'] as String? ?? '',
         order: json['order'] as int? ?? 0,
         subs: (json['subs'] as List? ?? []).map((e) => e.toString()).toList(),
+        subImages: {
+          for (final e in (json['sub_images'] as Map? ?? const {}).entries) e.key.toString(): e.value.toString(),
+        },
         productCount: json['product_count'] as int? ?? 0,
       );
 }
@@ -126,6 +133,7 @@ class ApiProduct {
     required this.mainImageUrl,
     this.description,
     this.hsnCode,
+    this.costPrice,
     this.gstSlab,
     this.gstRateId,
     this.gstRateName,
@@ -164,6 +172,9 @@ class ApiProduct {
   final String mainImageUrl;
   final String? description;
   final String? hsnCode;
+
+  /// Like [description]/[hsnCode], only sent by the detail endpoint.
+  final int? costPrice;
   final String? gstSlab;
   final int? gstRateId;
   final String? gstRateName;
@@ -206,6 +217,7 @@ class ApiProduct {
         mainImageUrl: json['main_image_url'] as String? ?? '',
         description: json['description'] as String?,
         hsnCode: json['hsn_code'] as String?,
+        costPrice: json['cost_price'] as int?,
         gstSlab: json['gst_slab'] as String?,
         gstRateId: json['gst_rate'] as int?,
         gstRateName: json['gst_rate_name'] as String?,

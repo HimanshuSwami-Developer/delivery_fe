@@ -26,6 +26,7 @@ import 'package:fastswipe/features/basket_admin/presentation/widgets/admin_form_
 import 'package:fastswipe/features/basket_admin/presentation/widgets/admin_sidebar.dart';
 import 'package:fastswipe/features/basket_admin/presentation/widgets/admin_topbar.dart';
 import 'package:fastswipe/features/basket_admin/presentation/widgets/assign_partner_modal.dart';
+import 'package:fastswipe/features/basket_admin/presentation/widgets/import_excel_modal.dart';
 import 'package:fastswipe/features/basket_admin/presentation/widgets/partner_form_modal.dart';
 import 'package:fastswipe/features/basket_admin/presentation/admin_ui.dart';
 import 'package:flutter/material.dart';
@@ -135,6 +136,8 @@ class _AdminShell extends StatelessWidget {
           if (modal == AdminModal.addCoupon) const AddCouponModal(),
           if (modal == AdminModal.addBanner) const AddBannerModal(),
           if (modal == AdminModal.editFestival) const EditFestivalSettingModal(),
+          if (modal == AdminModal.importProducts) const ImportExcelModal.products(),
+          if (modal == AdminModal.importCategories) const ImportExcelModal.categories(),
         ],
       ),
     );

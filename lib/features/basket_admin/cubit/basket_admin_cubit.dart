@@ -310,6 +310,10 @@ class BasketAdminCubit extends Cubit<BasketAdminState> {
         clearEditingFestivalSetting: true,
       ));
 
+  void openImportProducts() => emit(state.copyWith(modal: AdminModal.importProducts));
+
+  void openImportCategories() => emit(state.copyWith(modal: AdminModal.importCategories));
+
   /// [category] null opens the form blank (create); non-null opens it
   /// prefilled (edit) — see `AddCategoryModal`.
   void openAddCategory({ApiCategory? category}) {

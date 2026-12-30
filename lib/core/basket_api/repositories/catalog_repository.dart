@@ -26,10 +26,25 @@ class CatalogRepository {
     }
   }
 
+  /// Follows the backend's pagination to the last page — a plain GET stops
+  /// at the default 20 rows.
+  Future<List<T>> _fetchAllPages<T>(
+    String path,
+    T Function(Map<String, dynamic>) fromJson, {
+    Map<String, dynamic> query = const {},
+  }) async {
+    final items = <T>[];
+    for (var page = 1; ; page++) {
+      final response = await _client.dio.get(path, queryParameters: {...query, 'page': page, 'page_size': 200});
+      final result = extractPaged(response.data, fromJson);
+      items.addAll(result.items);
+      if (!result.hasNext) return items;
+    }
+  }
+
   Future<List<ApiCategory>> fetchCategories() async {
     try {
-      final response = await _client.dio.get('/categories/');
-      return extractResults(response.data).map((e) => ApiCategory.fromJson(e as Map<String, dynamic>)).toList();
+      return await _fetchAllPages('/categories/', ApiCategory.fromJson);
     } catch (e) {
       throw ApiException.from(e);
     }
@@ -65,8 +80,7 @@ class CatalogRepository {
 
   Future<List<ApiSubcategory>> fetchSubcategories({int? categoryId}) async {
     try {
-      final response = await _client.dio.get('/subcategories/', queryParameters: {'category': ?categoryId});
-      return extractResults(response.data).map((e) => ApiSubcategory.fromJson(e as Map<String, dynamic>)).toList();
+      return await _fetchAllPages('/subcategories/', ApiSubcategory.fromJson, query: {'category': ?categoryId});
     } catch (e) {
       throw ApiException.from(e);
     }

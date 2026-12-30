@@ -10,6 +10,7 @@ class BasketCategory {
     required this.subs,
     required this.count,
     this.imageUrl = '',
+    this.subImages = const {},
   });
 
   final String key;
@@ -23,8 +24,17 @@ class BasketCategory {
   /// generic placeholder icon.
   final String imageUrl;
 
-  factory BasketCategory.fromApi(ApiCategory c) =>
-      BasketCategory(key: c.key, name: c.name, subs: c.subs, count: c.productCount, imageUrl: c.imageUrl);
+  /// Subcategory name -> photo URL; a name with no photo is absent.
+  final Map<String, String> subImages;
+
+  factory BasketCategory.fromApi(ApiCategory c) => BasketCategory(
+        key: c.key,
+        name: c.name,
+        subs: c.subs,
+        count: c.productCount,
+        imageUrl: c.imageUrl,
+        subImages: c.subImages,
+      );
 }
 
 class BasketProduct {

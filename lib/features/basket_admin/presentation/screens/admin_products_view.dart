@@ -1,8 +1,10 @@
 import 'package:fastswipe/core/api/api_exception.dart';
 import 'package:fastswipe/core/basket_api/models/catalog_models.dart';
+import 'package:fastswipe/core/files/file_download_actions.dart';
 import 'package:fastswipe/features/basket/presentation/widgets/image_slot.dart';
 import 'package:fastswipe/features/basket_admin/cubit/basket_admin_cubit.dart';
 import 'package:fastswipe/features/basket_admin/data/basket_admin_data.dart';
+import 'package:fastswipe/features/basket_admin/data/excel_export.dart';
 import 'package:fastswipe/features/basket_admin/presentation/admin_ui.dart';
 import 'package:fastswipe/features/basket_admin/presentation/basket_admin_style.dart';
 import 'package:fastswipe/features/basket_admin/presentation/widgets/admin_common.dart';
@@ -36,20 +38,31 @@ class AdminProductsView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: AdminSpace.xs,
+            runSpacing: AdminSpace.xs,
             children: [
-              Expanded(
-                child: AdminPillTabs<String>(
-                  tabs: [('All', 'All'), for (final c in categories) (c.key, c.name)],
-                  selected: catTab,
-                  onSelected: cubit.setCatTab,
+              AdminButton(label: '+ Add product', onPressed: cubit.goProductNew),
+              AdminButton.secondary(label: 'Import Excel', icon: Icons.upload_file_rounded, onPressed: cubit.openImportProducts),
+              AdminButton.secondary(
+                label: 'Export Excel',
+                icon: Icons.download_rounded,
+                onPressed: () => downloadAndShareBytes(
+                  context,
+                  fetch: () => exportProducts(cubit.api.catalog),
+                  filename: 'products.xlsx',
+                  mimeType: xlsxMimeType,
+                  preparingMessage: 'Preparing products…',
                 ),
               ),
-              const SizedBox(width: AdminSpace.xs),
               AdminButton.secondary(label: 'Manage categories', onPressed: cubit.goCategories),
-              const SizedBox(width: AdminSpace.xs),
-              AdminButton(label: '+ Add product', onPressed: cubit.goProductNew),
             ],
+          ),
+          const SizedBox(height: AdminSpace.sm),
+          AdminPillTabs<String>(
+            tabs: [('All', 'All'), for (final c in categories) (c.key, c.name)],
+            selected: catTab,
+            onSelected: cubit.setCatTab,
           ),
           const SizedBox(height: AdminSpace.section),
           Container(

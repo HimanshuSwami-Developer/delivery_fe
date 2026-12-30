@@ -81,7 +81,7 @@ class CategoryListView extends StatelessWidget {
                     child: ListView(
                       padding: const EdgeInsets.symmetric(vertical: BasketSpace.xs),
                       children: [
-                        for (final s in category.subs) _SubcategoryItem(sub: s, active: s == subcategory),
+                        for (final s in category.subs) _SubcategoryItem(sub: s, imageUrl: category.subImages[s] ?? '', active: s == subcategory),
                       ],
                     ),
                   ),
@@ -168,9 +168,10 @@ class _CircleIconButton extends StatelessWidget {
 }
 
 class _SubcategoryItem extends StatelessWidget {
-  const _SubcategoryItem({required this.sub, required this.active});
+  const _SubcategoryItem({required this.sub, required this.imageUrl, required this.active});
 
   final String sub;
+  final String imageUrl;
   final bool active;
 
   @override
@@ -186,7 +187,7 @@ class _SubcategoryItem extends StatelessWidget {
         ),
         child: Column(
           children: [
-            const ProductImageMini(size: 42),
+            ProductImageMini(size: 42, imageUrl: imageUrl),
             const SizedBox(height: BasketSpace.xxs),
             Text(
               sub,

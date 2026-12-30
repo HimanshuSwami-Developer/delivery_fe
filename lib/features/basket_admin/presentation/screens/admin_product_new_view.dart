@@ -55,9 +55,13 @@ class _AdminProductNewViewState extends State<AdminProductNewView> {
   bool _loading = false;
   String? _error;
 
+  /// Whether the fields missing from the products list have been filled in.
+  /// Saving before that would overwrite them with blanks.
+  late bool _detailLoaded = _editing == null;
+
   /// Gallery photos beyond the main image — [_editing] comes from the
-  /// products list (`ProductListSerializer`, no `images`), so on edit we
-  /// fetch the full detail once here to seed this and [_initialGalleryIds]
+  /// products list (`ProductListSerializer`, no `images`), so on edit
+  /// [_loadDetail] fetches the full product to seed this and [_initialGalleryIds]
   /// (the latter is what `_submit` diffs against to know which existing
   /// `ProductImage` rows were removed).
   List<GalleryImage> _gallery = [];
@@ -66,14 +70,31 @@ class _AdminProductNewViewState extends State<AdminProductNewView> {
   @override
   void initState() {
     super.initState();
-    if (_editing != null) {
-      context.read<BasketAdminCubit>().api.catalog.fetchProduct(_editing.id).then((full) {
-        if (!mounted) return;
-        setState(() {
-          _gallery = [for (final img in full.images) (id: img.id, url: img.imageUrl)];
-          _initialGalleryIds = [for (final g in _gallery) g.id!];
-        });
+    _loadDetail();
+  }
+
+  Future<void> _loadDetail() async {
+    final editing = _editing;
+    if (editing == null) return;
+    try {
+      final full = await context.read<BasketAdminCubit>().api.catalog.fetchProduct(editing.id);
+      if (!mounted) return;
+      // Leaves alone anything typed while this was loading.
+      void fill(TextEditingController field, String value) {
+        if (field.text.isEmpty) field.text = value;
+      }
+
+      setState(() {
+        fill(_description, full.description ?? '');
+        fill(_hsnCode, full.hsnCode ?? '');
+        fill(_costPrice, full.costPrice?.toString() ?? '');
+        _gallery = [for (final img in full.images) (id: img.id, url: img.imageUrl), ..._gallery];
+        _initialGalleryIds = [for (final img in full.images) img.id];
+        _detailLoaded = true;
+        _error = null;
       });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = 'Could not load this product\'s details: ${e.message}');
     }
   }
 
@@ -91,6 +112,11 @@ class _AdminProductNewViewState extends State<AdminProductNewView> {
     _costPrice.dispose();
     _initialStock.dispose();
     super.dispose();
+  }
+
+  void _retryDetail() {
+    setState(() => _error = null);
+    _loadDetail();
   }
 
   Future<void> _submit(BasketAdminCubit cubit) async {
@@ -162,12 +188,22 @@ class _AdminProductNewViewState extends State<AdminProductNewView> {
     final subcategories = context.select((BasketAdminCubit c) => c.state.apiSubcategories);
     final gstRates = context.select((BasketAdminCubit c) => c.state.gstRates);
 
-    // New products default to the 5% rate (or the first one); an existing
-    // product keeps its own rate.
+    // New products default to the 5% rate (or the first one). An existing
+    // product keeps its own rate, or the one equal to its fixed GST slab;
+    // with no equal rate it's left for the admin to pick, never changed
+    // silently.
     if (!_gstRateInitialized && gstRates.isNotEmpty) {
       if (_gstRateId == null || !gstRates.any((r) => r.id == _gstRateId)) {
-        final five = gstRates.where((r) => (r.totalPct - 5).abs() < 0.001);
-        _gstRateId = (five.isNotEmpty ? five.first : gstRates.first).id;
+        final editing = _editing;
+        if (editing == null) {
+          final five = gstRates.where((r) => (r.totalPct - 5).abs() < 0.001);
+          _gstRateId = (five.isNotEmpty ? five.first : gstRates.first).id;
+        } else {
+          _gstRateId = gstRates
+              .where((r) => (r.cgstPct - editing.cgstPct).abs() < 0.001 && (r.sgstPct - editing.sgstPct).abs() < 0.001)
+              .firstOrNull
+              ?.id;
+        }
       }
       _gstRateInitialized = true;
     }
@@ -420,11 +456,11 @@ class _AdminProductNewViewState extends State<AdminProductNewView> {
                 ],
                 const SizedBox(height: AdminSpace.md),
                 AdminButton(
-                  label: _editing == null ? 'Save product' : 'Save changes',
+                  label: !_detailLoaded && _error != null ? 'Try again' : (_editing == null ? 'Save product' : 'Save changes'),
                   size: AdminButtonSize.large,
                   expand: true,
-                  loading: _loading,
-                  onPressed: _loading ? null : () => _submit(cubit),
+                  loading: _loading || (!_detailLoaded && _error == null),
+                  onPressed: _loading ? null : (_detailLoaded ? () => _submit(cubit) : _retryDetail),
                 ),
               ],
             );

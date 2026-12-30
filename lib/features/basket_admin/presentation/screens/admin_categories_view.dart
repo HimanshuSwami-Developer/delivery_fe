@@ -1,7 +1,9 @@
 import 'package:fastswipe/core/api/api_exception.dart';
 import 'package:fastswipe/core/basket_api/models/catalog_models.dart';
+import 'package:fastswipe/core/files/file_download_actions.dart';
 import 'package:fastswipe/features/basket/presentation/widgets/image_slot.dart';
 import 'package:fastswipe/features/basket_admin/cubit/basket_admin_cubit.dart';
+import 'package:fastswipe/features/basket_admin/data/excel_export.dart';
 import 'package:fastswipe/features/basket_admin/presentation/admin_ui.dart';
 import 'package:fastswipe/features/basket_admin/presentation/basket_admin_style.dart';
 import 'package:fastswipe/features/basket_admin/presentation/widgets/admin_common.dart';
@@ -25,10 +27,25 @@ class AdminCategoriesView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const AdminSectionTitle('Categories'),
+          const SizedBox(height: AdminSpace.sm),
+          Wrap(
+            spacing: AdminSpace.xs,
+            runSpacing: AdminSpace.xs,
             children: [
-              const Expanded(child: AdminSectionTitle('Categories')),
               AdminButton(label: '+ Add category', onPressed: cubit.openAddCategory),
+              AdminButton.secondary(label: 'Import Excel', icon: Icons.upload_file_rounded, onPressed: cubit.openImportCategories),
+              AdminButton.secondary(
+                label: 'Export Excel',
+                icon: Icons.download_rounded,
+                onPressed: () => downloadAndShareBytes(
+                  context,
+                  fetch: () => exportCategories(cubit.api.catalog),
+                  filename: 'categories.xlsx',
+                  mimeType: xlsxMimeType,
+                  preparingMessage: 'Preparing categories…',
+                ),
+              ),
             ],
           ),
           const SizedBox(height: AdminSpace.section),
